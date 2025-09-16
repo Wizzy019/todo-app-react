@@ -22,6 +22,10 @@ function App() {
         prev.map((t) => (t.id === id ? {...t, completed: !t.completed} : t))
     );
     };
+
+    const deleteTask = (id) => {
+      setTasks((prevTasks) => prevTasks.filter((t) => t.id !== id));
+    }
   
   return (
     <div
@@ -74,6 +78,9 @@ function App() {
                 }}>
                   {t.text}
                 </span>
+                <button onClick={() => deleteTask(t.id)} aria-label="Delete-Task">
+                  ✖
+                </button>
               </li>
               ))}
           </ul>

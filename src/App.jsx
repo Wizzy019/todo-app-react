@@ -7,10 +7,22 @@ function App() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if(task.trim() === "") return;
-    setTasks([...tasks, task]);
+    const text = task.trim();
+    if(!text) return;
+    const newTask ={
+      id: Date.now(),
+      text,
+      completed: false
+    };
+    setTasks((prev) => [...prev, newTask]);
     setTask("");
   }
+    const toggleComplete = (id) => {
+      setTasks((prev) =>
+        prev.map((t) => (t.id === id ? {...t, completed: !t.completed} : t))
+    );
+    };
+  
   return (
     <div
      style={{
@@ -24,21 +36,49 @@ function App() {
         backgroundColor: "blue", borderRadius: 8, 
         boxShadow: "0 8px 12px,rgba(0,0,0,0.1)"}}>
           <h1>📝 Todo App</h1>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} 
+          style={{marginTop: 16, display: "flex", gap: 8}}>
            <input
             type="text" 
              placeholder="Enter a task..."
             value={task} 
             onChange={(e) => 
             setTask(e.target.value)}
-          style={{padding: 8, width: "70&"}}/>
+          style={{padding: 8, flex: 1}}/>
           <button style={{marginLeft: 8, padding: "8px 12px"}}>Add</button>
           </form>
-          <ul style={{listStyle: "none"}}>
-            {tasks.map((t, index)  => (
-              <li key={index} style={{color: "#fff"}}>{t}</li>
-            ))}
+          <div style={{marginTop: 12}}>
+            {tasks.length === 0 ? (
+              <p style={{color: "#f0f0f0", fontFamily: "monospace"}}>No Tasks Found</p>
+            ) : ( 
+               <ul style={{listStyle: "none", paddingLeft: 0, margin: 0}}>
+            {tasks.map((t)  => (
+              <li 
+              key={t.id} 
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "8px 0",
+                borderBottom: "1px solid #f0f0f0",
+                color: "#fff"
+              }}>
+                <input type="checkbox"
+                checked={t.completed}
+                onChange={() => toggleComplete(t.id)}
+                aria-label={`Mark &{t.text} complete`}/>
+                <span 
+                style={{
+                  textDecoration: t.completed ? "line-through" : "none",
+                  opacity: t.completed ? 0.6 : 1
+                }}>
+                  {t.text}
+                </span>
+              </li>
+              ))}
           </ul>
+            )}
+          </div>
         </div>
     </div>
   );

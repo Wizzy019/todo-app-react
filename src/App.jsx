@@ -34,8 +34,12 @@ function App() {
       setTasks((prevTasks) => prevTasks.filter((t) => t.id !== id));
     }
 
-    const [editingId, setEditingId] = useState(null)
-    const [editingText, setEditingText] = useState("")
+    const [editingId, setEditingId] = useState(null);
+    const [editingText, setEditingText] = useState("");
+
+    const totalTasks = tasks.length;
+    const completedTasks = tasks.filter((t) => t.completed).length
+    const remainingTasks = totalTasks - completedTasks;
   
   return (
     <div
@@ -119,6 +123,10 @@ function App() {
                 </button>
               </li>
               ))}
+              <div style={{ color: "#fff", marginTop: 12, fontWeight: "bold",}}>                <p>Total: {totalTasks}</p>
+                <p>Completed: {completedTasks}</p>
+                <p>Remaining: {remainingTasks}</p>
+              </div>
               {tasks.length > 0 && (
                <button
                onClick={() => setTasks([])}

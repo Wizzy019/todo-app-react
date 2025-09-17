@@ -1,9 +1,16 @@
 // src/App.jsx
-import React, {useState} from "react";
+import React, {useState, useEffect} from "react";
 
 function App() {
   const [task, setTask] = useState("");
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState(() =>{
+    const saved = localStorage.getItem("tasks");
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -78,11 +85,18 @@ function App() {
                 }}>
                   {t.text}
                 </span>
-                <button onClick={() => deleteTask(t.id)} aria-label="Delete-Task">
+                <button style={{alignSelf: "flex-end"}} onClick={() => deleteTask(t.id)} aria-label="Delete-Task">
                   ✖
                 </button>
               </li>
               ))}
+              {tasks.length > 0 && (
+               <button
+               onClick={() => setTasks([])}
+               style={{marginTop: 12, padding: "8px 12px", background: "red", color: "#fff", bottom: "none", borderRadius: 4 }}>
+                Clear All
+               </button>
+              )}
           </ul>
             )}
           </div>

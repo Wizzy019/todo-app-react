@@ -33,6 +33,9 @@ function App() {
     const deleteTask = (id) => {
       setTasks((prevTasks) => prevTasks.filter((t) => t.id !== id));
     }
+
+    const [editingId, setEditingId] = useState(null)
+    const [editingText, setEditingText] = useState("")
   
   return (
     <div
@@ -69,23 +72,49 @@ function App() {
               style={{
                 display: "flex",
                 alignItems: "center",
+                justifyContent: "space-evenly",
                 gap: 8,
                 padding: "8px 0",
-                borderBottom: "1px solid #f0f0f0",
-                color: "#fff"
+                borderBottom: "1px solid #382121ff",
+                color: "#fff",
               }}>
                 <input type="checkbox"
                 checked={t.completed}
                 onChange={() => toggleComplete(t.id)}
                 aria-label={`Mark &{t.text} complete`}/>
-                <span 
-                style={{
-                  textDecoration: t.completed ? "line-through" : "none",
-                  opacity: t.completed ? 0.6 : 1
+                {editingId === t.id ? (
+                  <>
+                  <input 
+                  type="text" 
+                  value={editingText}
+                  onChange={(e) => setEditingText(e.target.value)}
+                  />
+                  <button onClick={() => {
+                    setTasks(prev => prev.map(task => task.id === t.id ? {...task, text:
+                       editingText} : task)
+                  );
+                  setEditingId(null);
+                  setEditingText("")
+                  }}>
+                   📑 Save
+                  </button>
+                  </>
+                ) : (
+                  <span 
+                  style={{textDecoration: t.completed ? "line-through": "none",
+                          opacity: t.completed ? 0.8 : 1
+                  }}>
+                    {t.text}
+                  </span>
+                )
+              }
+                <button onClick={() => {
+                  setEditingId(t.id);
+                  setEditingText(t.id);
                 }}>
-                  {t.text}
-                </span>
-                <button style={{alignSelf: "flex-end"}} onClick={() => deleteTask(t.id)} aria-label="Delete-Task">
+                 🖊 
+                </button>
+                <button style={{justifyContent: "flex-end"}} onClick={() => deleteTask(t.id)} aria-label="Delete-Task">
                   ✖
                 </button>
               </li>

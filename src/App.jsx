@@ -1,5 +1,6 @@
 // src/App.jsx
 import React, { useState, useEffect } from "react";
+import "./App.css";
 
 function App() {
   const [task, setTask] = useState("");
@@ -8,8 +9,8 @@ function App() {
     return saved ? JSON.parse(saved) : [];
   });
 
-  // 🔑 new state for filter
-  const [filter, setFilter] = useState("all");
+   // 🔑 new state for filter
+  const [filter, setFilter] = useState("all"); // all | completed | remaining
 
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState("");
@@ -17,6 +18,7 @@ function App() {
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks]);
+
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -33,9 +35,7 @@ function App() {
 
   const toggleComplete = (id) => {
     setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id ? { ...t, completed: !t.completed } : t
-      )
+      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
   };
 
@@ -54,87 +54,47 @@ function App() {
   const completedTasks = tasks.filter((t) => t.completed).length;
   const remainingTasks = totalTasks - completedTasks;
 
+
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "100vh",
-        backgroundColor: "#f9f9f9",
-      }}
-    >
-      <div
-        style={{
-          padding: 20,
-          maxWidth: 600,
-          width: "100%",
-          backgroundColor: "blue",
-          borderRadius: 8,
-          boxShadow: "0 8px 12px rgba(0,0,0,0.1)",
-        }}
-      >
-        <h1 style={{ color: "#fff" }}>📝 Todo App</h1>
-        <form
-          onSubmit={handleSubmit}
-          style={{ marginTop: 16, display: "flex", gap: 8 }}
-        >
+    <div className="app-container">
+      <div className="todo-box">
+        <h1>📝 Todo App</h1>
+        <form onSubmit={handleSubmit} className="todo-form">
           <input
             type="text"
             placeholder="Enter a task..."
             value={task}
             onChange={(e) => setTask(e.target.value)}
-            style={{ padding: 8, flex: 1 }}
           />
-          <button style={{ marginLeft: 8, padding: "8px 12px" }}>Add</button>
+          <button>Add</button>
         </form>
 
-        {/* 🔑 Task counters */}
-        <div style={{ color: "#fff", marginTop: 12 }}>
+         {/* 🔑 Task counters */}
+        <div>
           <p>Total: {totalTasks}</p>
           <p>Completed: {completedTasks}</p>
           <p>Remaining: {remainingTasks}</p>
         </div>
 
-        {/* 🔑 Filter buttons */}
-        <div style={{ marginTop: 16, display: "flex", gap: 8 }}>
+           {/* 🔑 Filter buttons */}
+        <div>
           <button onClick={() => setFilter("all")}>All</button>
           <button onClick={() => setFilter("completed")}>Completed</button>
           <button onClick={() => setFilter("remaining")}>Remaining</button>
         </div>
-
-        <div style={{ marginTop: 12 }}>
-          {filteredTasks.length === 0 ? (
-            <p style={{ color: "#f0f0f0", fontFamily: "monospace" }}>
-              No Tasks Found
-            </p>
+        <div className="todo-list">
+          {filteredTasks === 0 ? (
+            <p>No Tasks Found</p>
           ) : (
-            <ul
-              style={{
-                listStyle: "none",
-                paddingLeft: 0,
-                margin: 0,
-              }}
-            >
+            <ul>
               {filteredTasks.map((t) => (
-                <li
-                  key={t.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "8px 0",
-                    borderBottom: "1px solid #f0f0f0",
-                    color: "#fff",
-                  }}
-                >
+                <li key={t.id}>
                   <input
                     type="checkbox"
                     checked={t.completed}
                     onChange={() => toggleComplete(t.id)}
                   />
-
-                  {editingId === t.id ? (
+                      {editingId === t.id ? (
                     <>
                       <input
                         type="text"

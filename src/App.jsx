@@ -1,4 +1,3 @@
-// src/App.jsx
 import React, { useState, useEffect } from "react";
 import "./App.css";
 
@@ -8,17 +7,21 @@ function App() {
     const saved = localStorage.getItem("tasks");
     return saved ? JSON.parse(saved) : [];
   });
-
-   // 🔑 new state for filter
-  const [filter, setFilter] = useState("all"); // all | completed | remaining
-
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem("darkMode") === "true";
+  });
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState("");
 
+  // Persist tasks
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks]);
 
+  // Persist dark mode
+  useEffect(() => {
+    localStorage.setItem("darkMode", darkMode);
+  }, [darkMode]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -33,118 +36,91 @@ function App() {
     setTask("");
   };
 
-  const toggleComplete = (id) => {
+  const toggleTask = (id) => {
     setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+      prev.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
     );
   };
 
   const deleteTask = (id) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    setTasks((prev) => prev.filter((task) => task.id !== id));
   };
 
-  // 🔑 filter tasks before rendering
-  const filteredTasks = tasks.filter((t) => {
-    if (filter === "completed") return t.completed;
-    if (filter === "remaining") return !t.completed;
-    return true; // "all"
-  });
+  const startEditing = (id, text) => {
+    setEditingId(id);
+    setEditingText(text);
+  };
 
-  const totalTasks = tasks.length;
-  const completedTasks = tasks.filter((t) => t.completed).length;
-  const remainingTasks = totalTasks - completedTasks;
+  const saveEdit = (id) => {
+    setTasks((prev) =>
+      prev.map((task) =>
+        task.id === id ? { ...task, text: editingText } : task
+      )
+    );
+    setEditingId(null);
+    setEditingText("");
+  };
 
+  // Counters
+  const total = tasks.length;
+  const completed = tasks.filter((t) => t.completed).length;
+  const remaining = total - completed;
 
   return (
-    <div className="app-container">
-      <div className="todo-box">
-        <h1>📝 Todo App</h1>
-        <form onSubmit={handleSubmit} className="todo-form">
-          <input
-            type="text"
-            placeholder="Enter a task..."
-            value={task}
-            onChange={(e) => setTask(e.target.value)}
-          />
-          <button>Add</button>
-        </form>
+    <div className={`app-container ${darkMode ? "dark" : ""}`}>
+      <h1>Todo App</h1>
+      <button onClick={() => setDarkMode((prev) => !prev)}>
+        {darkMode ? "🌞 Light Mode" : "🌙 Dark Mode"}
+      </button>
 
-         {/* 🔑 Task counters */}
-        <div>
-          <p>Total: {totalTasks}</p>
-          <p>Completed: {completedTasks}</p>
-          <p>Remaining: {remainingTasks}</p>
-        </div>
-
-           {/* 🔑 Filter buttons */}
-        <div>
-          <button onClick={() => setFilter("all")}>All</button>
-          <button onClick={() => setFilter("completed")}>Completed</button>
-          <button onClick={() => setFilter("remaining")}>Remaining</button>
-        </div>
-        <div className="todo-list">
-          {filteredTasks === 0 ? (
-            <p>No Tasks Found</p>
-          ) : (
-            <ul>
-              {filteredTasks.map((t) => (
-                <li key={t.id}>
-                  <input
-                    type="checkbox"
-                    checked={t.completed}
-                    onChange={() => toggleComplete(t.id)}
-                  />
-                      {editingId === t.id ? (
-                    <>
-                      <input
-                        type="text"
-                        value={editingText}
-                        onChange={(e) => setEditingText(e.target.value)}
-                      />
-                      <button
-                        onClick={() => {
-                          setTasks((prev) =>
-                            prev.map((task) =>
-                              task.id === t.id
-                                ? { ...task, text: editingText }
-                                : task
-                            )
-                          );
-                          setEditingId(null);
-                          setEditingText("");
-                        }}
-                      >
-                        💾 Save
-                      </button>
-                    </>
-                  ) : (
-                    <span
-                      style={{
-                        textDecoration: t.completed ? "line-through" : "none",
-                        opacity: t.completed ? 0.6 : 1,
-                      }}
-                    >
-                      {t.text}
-                    </span>
-                  )}
-
-                  <button
-                    onClick={() => {
-                      setEditingId(t.id);
-                      setEditingText(t.text);
-                    }}
-                  >
-                    ✏ Edit
-                  </button>
-                  <button onClick={() => deleteTask(t.id)} aria-label="Delete Task">
-                    ✖
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      {/* Task Counter */}
+      <div className="counter">
+        <p>Total: {total}</p>
+        <p>Completed: {completed}</p>
+        <p>Remaining: {remaining}</p>
       </div>
+
+      {/* Add Task */}
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          value={task}
+          onChange={(e) => setTask(e.target.value)}
+          placeholder="Enter a task..."
+        />
+        <button type="submit">Add</button>
+      </form>
+ 
+      {/* Task List */}
+      <ul>
+        {tasks.map((t) => (
+          <li key={t.id} className={t.completed ? "completed" : ""}>
+            {editingId === t.id ? (
+              <>
+              <input 
+              type="checkbox"
+              checked={t.completed}
+              onChange={() => toggleTask(t.id)}/>
+                <input
+                  type="text"
+                  value={editingText}
+                  onChange={(e) => setEditingText(e.target.value)}
+                />
+                <button onClick={() => saveEdit(t.id)}>Save</button>
+                <button onClick={() => setEditingId(null)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <span onClick={() => toggleTask(t.id)}>{t.text}</span>
+                <button onClick={() => startEditing(t.id, t.text)}>Edit</button>
+                <button onClick={() => deleteTask(t.id)}>Delete</button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

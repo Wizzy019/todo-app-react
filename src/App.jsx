@@ -99,10 +99,6 @@ function App() {
           <li key={t.id} className={t.completed ? "completed" : ""}>
             {editingId === t.id ? (
               <>
-              <input 
-              type="checkbox"
-              checked={t.completed}
-              onChange={() => toggleTask(t.id)}/>
                 <input
                   type="text"
                   value={editingText}
